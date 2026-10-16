@@ -117,18 +117,6 @@ SQL;
             ->getResult();
     }
 
-    public function findProjectsForUser(User $user): iterable
-    {
-        return $this
-            ->createQueryBuilder('p')
-            ->join('p.users', 'ou', Join::WITH, 'ou.user = :user')
-            ->where('p.organization IS NULL')
-            ->setParameter('user', $user)
-            ->orderBy('p.title', 'ASC')
-            ->getQuery()
-            ->getResult();
-    }
-
     /**
      * @throws ProjectNotFoundException
      * @throws \Doctrine\DBAL\Exception
