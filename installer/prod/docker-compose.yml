@@ -5,19 +5,10 @@ services:
       target: app_main
       dockerfile: ./installer/prod/Dockerfile
     restart: unless-stopped
-    depends_on:
-      - database
     volumes:
       - php_socket:/var/run/php
-      - jwt:/srv/app/config/jwt
-      - ${JWT_CERTS:-./docker/jwt}:/srv/app/config/jwt
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-dentest}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@database:5432/${POSTGRES_DB:-dentest}?serverVersion=${POSTGRES_VERSION:-15}
-      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-https://dentest.tech}
       KETAL_URL: ${KETAL_URL:?KETAL_URL must be set}
-      JWT_PASSPHRASE: ${JWT_PASSPHRASE:-passphrase}
-    networks:
-      - db
   caddy:
     build:
       context: ../..
@@ -56,7 +47,6 @@ volumes:
   caddy_data:
   caddy_config:
   db-data:
-  jwt:
 
 networks:
   db:

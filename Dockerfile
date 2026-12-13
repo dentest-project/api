@@ -39,8 +39,6 @@ RUN set -eux; \
         gd \
         json \
         mbstring \
-        pgsql \
-        pdo_pgsql \
         xml \
     ;
 #       apcu \

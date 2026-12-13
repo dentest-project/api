@@ -1,44 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
-use App\Exception\KetalCallFailedException;
 use App\Gateway\KetalGateway;
-use App\Model\Request\PullFeaturesQueryModel;
-use App\Security\TokenExtractor\AuthorizationHeaderTokenExtractor;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Http\PullTokenRequest;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/pull/features', methods: ['GET'])]
-class PullFeatures extends Api
+final readonly class PullFeatures
 {
-    public function __construct(
-        private readonly AuthorizationHeaderTokenExtractor $tokenExtractor,
-        private readonly KetalGateway $ketal
-    ) {}
+    public function __construct(private KetalGateway $ketal) {}
 
-    public function __invoke(Request $request, PullFeaturesQueryModel $query): Response
+    public function __invoke(Request $request): Response
     {
-        try {
-            $features = $this->ketal->pullFeatures(
-                (string) $this->tokenExtractor->extract($request),
-                $query->inlineParameterWrapper
-            );
-        } catch (KetalCallFailedException $e) {
-            throw match ($e->getCode()) {
-                KetalCallFailedException::INVALID_PULL_TOKEN => new NotFoundHttpException(previous: $e),
-                KetalCallFailedException::USER_NOT_ALLOWED_TO_PULL_PROJECT => new AccessDeniedHttpException(previous: $e),
-                default => $e,
-            };
-        }
+        $inlineParameterWrapper = $request->query->getString('inlineParameterWrapper');
+        $withId = $request->query->getBoolean('withId');
 
-        return new JsonResponse(array_map(
-            fn (array $feature): array => $this->pulled($feature, $query->withId),
-            $features
+        return PullTokenRequest::answer($request, fn (string $pullToken): array => array_map(
+            fn (array $feature): array => $this->pulled($feature, $withId),
+            $this->ketal->pullFeatures($pullToken, $inlineParameterWrapper)
         ));
     }
 

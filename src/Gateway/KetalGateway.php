@@ -14,4 +14,11 @@ interface KetalGateway
      * @throws KetalCallFailedException
      */
     public function pullFeatures(string $pullToken, string $inlineParameterWrapper): array;
+
+    /**
+     * @return list<array{path: string}>
+     *
+     * @throws KetalCallFailedException
+     */
+    public function pullFolders(string $pullToken): array;
 }

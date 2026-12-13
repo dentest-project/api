@@ -26,6 +26,13 @@ readonly class KetalJsonRpcClient implements KetalGateway
         ]);
     }
 
+    public function pullFolders(string $pullToken): array
+    {
+        return $this->call('PullFolders', [
+            'pullToken' => $pullToken,
+        ]);
+    }
+
     private function call(string $method, array $params): array
     {
         try {

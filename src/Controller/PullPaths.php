@@ -1,38 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
-use App\Entity\ProjectUser;
-use App\Repository\PathRepository;
-use App\Repository\ProjectUserRepository;
-use App\Security\TokenExtractor\AuthorizationHeaderTokenExtractor;
-use App\Security\Voter\Verb;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Gateway\KetalGateway;
+use App\Http\PullTokenRequest;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/pull/paths', methods: ['GET'])]
-class PullPaths extends Api
+final readonly class PullPaths
 {
-    public function __construct(
-        private readonly AuthorizationHeaderTokenExtractor $tokenExtractor,
-        private readonly PathRepository $pathRepository,
-        private readonly ProjectUserRepository $projectUserRepository
-    ) {}
+    public function __construct(private KetalGateway $ketal) {}
 
     public function __invoke(Request $request): Response
     {
-        $token = $this->tokenExtractor->extract($request);
-        $projectUser = $this->projectUserRepository->findOneBy(['token' => $token]);
-
-        if (!$projectUser instanceof ProjectUser) {
-            throw new NotFoundHttpException();
-        }
-
-        $this->denyAccessUnlessGranted(Verb::PULL, $projectUser);
-
-        return new JsonResponse($this->pathRepository->findFullSlugsByProject($projectUser->project));
+        return PullTokenRequest::answer($request, fn (string $pullToken): array => array_map(
+            fn (array $folder): string => $folder['path'],
+            $this->ketal->pullFolders($pullToken)
+        ));
     }
 }
