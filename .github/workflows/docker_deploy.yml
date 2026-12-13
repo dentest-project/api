@@ -16,6 +16,8 @@ jobs:
           DEPLOYER_AGENT_PRIVATE_KEY: ${{ secrets.PROD_DEPLOYER_AGENT_PRIVATE_KEY }}
           DEPLOY_TO: ${{ secrets.PROD_SERVER }}
           POSTGRES_HOST_PORT: ${{ secrets.POSTGRES_HOST_PORT }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          KETAL_URL: ${{ vars.KETAL_URL }}
           DEPLOY_DIR: "/var/www/dockerize-dentest-api"
           ACTOR: ${{ github.actor }}
           CR_PAT: ${{ secrets.READ_PACKAGES_REGISTRY_TOKEN }}
@@ -30,4 +32,6 @@ jobs:
           echo "Logging Docker in Github package registry"
           ssh -o StrictHostKeyChecking=no deployer-agent@$DEPLOY_TO "echo $CR_PAT | docker login ghcr.io -u $ACTOR --password-stdin"
           echo "Running container"
-          ssh -o StrictHostKeyChecking=no deployer-agent@$DEPLOY_TO "cd $DEPLOY_DIR && ALLOWED_ORIGIN=https://dentest.tech COMPOSE_PROJECT_NAME=dentest_api HTTP_PORT=8002 JWT_CERTS=/var/www/dockerized-dentest-api/jwt POSTGRES_DATA=/var/www/dockerized-dentest-api/data POSTGRES_HOST_PORT=$POSTGRES_HOST_PORT SERVER_NAME=http://127.0.0.1 docker compose -f ./installer/prod/docker-compose.yml up -d --remove-orphans --build --no-deps database main caddy"
+          test -n "$POSTGRES_PASSWORD" || { echo "The POSTGRES_PASSWORD secret is missing"; exit 1; }
+          test -n "$KETAL_URL" || { echo "The KETAL_URL variable is missing"; exit 1; }
+          ssh -o StrictHostKeyChecking=no deployer-agent@$DEPLOY_TO "cd $DEPLOY_DIR && POSTGRES_PASSWORD=$(printf '%q' "$POSTGRES_PASSWORD") KETAL_URL=$(printf '%q' "$KETAL_URL") ALLOWED_ORIGIN=https://dentest.tech COMPOSE_PROJECT_NAME=dentest_api HTTP_PORT=8002 JWT_CERTS=/var/www/dockerized-dentest-api/jwt POSTGRES_DATA=/var/www/dockerized-dentest-api/data POSTGRES_HOST_PORT=$POSTGRES_HOST_PORT SERVER_NAME=http://127.0.0.1 docker compose -f ./installer/prod/docker-compose.yml up -d --remove-orphans --build --no-deps database main caddy"

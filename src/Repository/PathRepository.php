@@ -15,15 +15,6 @@ class PathRepository extends ServiceEntityRepository
         return parent::__construct($registry, Path::class);
     }
 
-    /**
-     * @throws \Doctrine\ORM\ORMException
-     * @throws \Doctrine\ORM\OptimisticLockException
-     */
-    public function delete(Path $path): void
-    {
-        $this->_em->remove($path);
-        $this->_em->flush();
-    }
 
     /**
      * @return string[]
@@ -44,43 +35,5 @@ SQL;
         return array_map(fn (array $item): string => $item['path'], $result);
     }
 
-    /**
-     * @throws PathNotFoundException
-     */
-    public function findRootPath(Path $path): ?Path
-    {
-        $query = <<<SQL
-WITH RECURSIVE path_rec(id, parent_id, root_id) AS (
-  SELECT p.id, p.parent_id, p.id AS root_id
-  FROM path p
-  WHERE p.parent_id IS NULL
-UNION ALL
-  SELECT p.id, p.parent_id, pr.root_id
-  FROM path_rec pr, path p
-  WHERE p.parent_id = pr.id
-)
-SELECT pr.root_id 
-FROM path_rec pr
-WHERE pr.id = :pathId;
-SQL;
-        $result = $this->getEntityManager()->getConnection()->fetchAllAssociative($query, [
-            'pathId' => $path->id
-        ]);
 
-        if (count($result) === 0) {
-            throw new PathNotFoundException();
-        }
-
-        return $this->find($result[0]['root_id']);
-    }
-
-    /**
-     * @throws \Doctrine\ORM\ORMException
-     * @throws \Doctrine\ORM\OptimisticLockException
-     */
-    public function save(Path $path): void
-    {
-        $this->_em->persist($path);
-        $this->_em->flush();
-    }
 }

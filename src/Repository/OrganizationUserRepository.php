@@ -15,28 +15,6 @@ class OrganizationUserRepository extends ServiceEntityRepository
         return parent::__construct($registry, OrganizationUser::class);
     }
 
-    /**
-     * @throws \Doctrine\ORM\ORMException
-     * @throws \Doctrine\ORM\OptimisticLockException
-     */
-    public function delete(OrganizationUser $organizationUser): void
-    {
-        $this->_em->remove($organizationUser);
-        $this->_em->flush();
-    }
 
-    public function findOneByUserAndOrganization(User $user, Organization $organization): ?OrganizationUser
-    {
-        return $this->findOneBy(['user' => $user, 'organization' => $organization]);
-    }
 
-    /**
-     * @throws \Doctrine\ORM\ORMException
-     * @throws \Doctrine\ORM\OptimisticLockException
-     */
-    public function save(OrganizationUser $organizationUser): void
-    {
-        $this->_em->persist($organizationUser);
-        $this->_em->flush();
-    }
 }

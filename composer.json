@@ -9,7 +9,6 @@
         "cocur/slugify": "^4.0",
         "composer/package-versions-deprecated": "1.11.99.1",
         "doctrine/doctrine-bundle": "^2.7",
-        "doctrine/doctrine-migrations-bundle": "^3.0",
         "doctrine/orm": "^2.7",
         "lexik/jwt-authentication-bundle": "^2.10",
         "nelmio/api-doc-bundle": "^5.10",

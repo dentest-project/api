@@ -10,7 +10,6 @@ deploy: config/jwt/public.pem
 	php composer-setup.php
 	php -r "unlink('composer-setup.php');"
 	./composer.phar install
-	./bin/console doctrine:migrations:migrate --no-interaction
 	chmod -R 777 var/cache/
 
 .PHONY: deploy
